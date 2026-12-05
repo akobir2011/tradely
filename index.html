@@ -58,7 +58,7 @@ function render(){
  document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  const m=$('#m');
  if(view==='cat'){m.innerHTML=`<div class="bar"><input id="q" placeholder="Mahsulot nomi bo‘yicha qidirish…" value="${esc(fq)}"><select id="c"><option value="">Barcha kategoriyalar</option>${CATS.map(c=>`<option ${c===fc?'selected':''}>${c}</option>`).join('')}</select></div><div id="g" class="grid"></div>`;grid()}
- else if(view==='track')m.innerHTML=`<div class="box"><h3>Buyurtma holatini tekshirish</h3><form data-f="track"><label>So‘rov yuborganda kiritgan telefon raqamingiz<input name="t" type="tel" required placeholder="+998…"></label><button class="btn">Tekshirish</button></form></div><div id="tr"></div>`;
+ else if(view==='track')m.innerHTML=`<div class="box"><h3>Buyurtma holatini tekshirish</h3><form data-f="track"><label>So‘rov yuborganda kiritgan telefon raqamingiz<input name="t" type="tel" required placeholder="+998 90 123 45 67" maxlength="17" value="+998 " inputmode="tel"></label><button class="btn">Tekshirish</button></form></div><div id="tr"></div>`;
  else if(view==='cab')cab();
  else m.innerHTML=`<div class="box"><h3>Supabase sxemasi (jadvallar + RLS)</h3><p class="mut">Bu sahifa demo rejimida brauzer xotirasida ishlaydi. Haqiqiy ishga tushirish uchun quyidagi SQL’ni Supabase’da bajaring: har bir sotuvchi faqat o‘z mahsulotlari va so‘rovlarini ko‘radi.</p><button class="btn" data-a="copy">Nusxalash</button><pre id="sq"></pre></div>`,$('#sq').textContent=$('#sql').textContent;
 }
@@ -68,12 +68,12 @@ function grid(){
 }
 function ord(id){
  const p=S.products.find(x=>x.id===id);
- $('#dlg').innerHTML=`<form data-f="ord" data-id="${id}"><h3>${esc(p.name)}</h3><p class="mut">${fm(p.price)} / ${esc(p.unit)} · MOQ ${p.moq}</p><label>Ismingiz<input name="n" required></label><label>Telefon<input name="t" type="tel" required placeholder="+998…"></label><label>Miqdor (${esc(p.unit)})<input name="q" type="number" min="${p.moq}" step="1" value="${p.moq}" required></label><label>Izoh<textarea name="o"></textarea></label><input name="web" class="hp" tabindex="-1" autocomplete="off"><p id="tot" class="pr">${fm(p.moq*p.price)}</p><p id="er" class="err"></p><div class="row"><button class="btn">Yuborish</button><button type="button" class="btn g" data-a="close">Bekor</button></div></form>`;
+ $('#dlg').innerHTML=`<form data-f="ord" data-id="${id}"><h3>${esc(p.name)}</h3><p class="mut">${fm(p.price)} / ${esc(p.unit)} · MOQ ${p.moq}</p><label>Ismingiz<input name="n" required></label><label>Telefon<input name="t" type="tel" required placeholder="+998 90 123 45 67" maxlength="17" value="+998 " inputmode="tel"></label><label>Miqdor (${esc(p.unit)})<input name="q" type="number" min="${p.moq}" step="1" value="${p.moq}" required></label><label>Izoh<textarea name="o"></textarea></label><input name="web" class="hp" tabindex="-1" autocomplete="off"><p id="tot" class="pr">${fm(p.moq*p.price)}</p><p id="er" class="err"></p><div class="row"><button class="btn">Yuborish</button><button type="button" class="btn g" data-a="close">Bekor</button></div></form>`;
  $('#dlg').showModal();
 }
 function cab(){
  const m=$('#m'),me=S.sellers.find(x=>x.id===S.me);
- if(!me){m.innerHTML=`<div class="two"><div class="box"><h3>Kirish</h3><form data-f="login"><label>Email<input name="e" type="email" required></label><label>Parol<input name="p" type="password" required></label><p class="err" id="er"></p><button class="btn">Kirish</button></form></div><div class="box"><h3>Ro‘yxatdan o‘tish</h3><form data-f="reg"><label>Do‘kon / kompaniya nomi<input name="s" required></label><label>Shahar / viloyat<input name="c" required></label><label>Telefon<input name="t" required></label><label>Email<input name="e" type="email" required></label><label>Telegram<input name="g" placeholder="@username"></label><label>Parol<input name="p" type="password" minlength="4" required></label><button class="btn g">Ro‘yxatdan o‘tish</button></form></div></div>`;return}
+ if(!me){m.innerHTML=`<div class="two"><div class="box"><h3>Kirish</h3><form data-f="login"><label>Email<input name="e" type="email" required></label><label>Parol<input name="p" type="password" required></label><p class="err" id="er"></p><button class="btn">Kirish</button></form></div><div class="box"><h3>Ro‘yxatdan o‘tish</h3><form data-f="reg"><label>Do‘kon / kompaniya nomi<input name="s" required></label><label>Viloyat<select name="c" required><option value="">Viloyatni tanlang</option><option>Toshkent shahri</option><option>Toshkent viloyati</option><option>Andijon viloyati</option><option>Buxoro viloyati</option><option>Farg‘ona viloyati</option><option>Jizzax viloyati</option><option>Namangan viloyati</option><option>Navoiy viloyati</option><option>Qashqadaryo viloyati</option><option>Qoraqalpog‘iston Respublikasi</option><option>Samarqand viloyati</option><option>Sirdaryo viloyati</option><option>Surxondaryo viloyati</option><option>Xorazm viloyati</option></select></label><label>Telefon<input name="t" type="tel" required placeholder="+998 90 123 45 67" maxlength="17" value="+998 " inputmode="tel"></label><label>Email<input name="e" type="email" required></label><label>Telegram<input name="g" placeholder="@username"></label><label>Parol<input name="p" type="password" minlength="4" required></label><button class="btn g">Ro‘yxatdan o‘tish</button></form></div></div>`;return}
  const my=S.products.filter(p=>p.sid===me.id),od=S.orders.filter(o=>o.sid===me.id).sort((a,b)=>b.at-a.at);
  let h=`<div class="box row" style="justify-content:space-between"><div><b>${esc(me.shop)}</b> · ${esc(me.city)}<br><small>${esc(me.phone)} ${esc(me.tg)}</small></div><button class="btn g" data-a="out">Chiqish</button></div><div class="row"><button class="btn ${tab==='p'?'':'g'}" data-a="tab" data-id="p">Mahsulotlar (${my.length})</button><button class="btn ${tab==='o'?'':'g'}" data-a="tab" data-id="o">So‘rovlar (${od.filter(o=>o.status==='Yangi').length} yangi)</button></div>`;
  if(tab==='p'){const e=my.find(p=>p.id===editId)||{};
@@ -89,7 +89,7 @@ document.addEventListener('submit',async ev=>{
  if(f==='ord'){
   const p=S.products.find(x=>x.id===ev.target.dataset.id),q=+d.q;
   if(d.web)return;
-  if(dg(d.t).length<9)return er.textContent='Telefon raqami noto‘g‘ri.';
+  if(dg(d.t).length<12)return er.textContent='Telefon raqami noto‘g‘ri.';
   if(!Number.isInteger(q)||q<p.moq)return er.textContent=`Minimal buyurtma: ${p.moq} ${p.unit}.`;
   if(Date.now()-S.last<20000)return er.textContent='Iltimos, bir necha soniyadan keyin qayta yuboring.';
   const r=await sb.from('orders').insert({product_id:p.id,seller_id:p.sid,buyer_name:d.n.trim(),buyer_phone:d.t.trim(),qty:q,note:d.o.trim()});
@@ -97,7 +97,7 @@ document.addEventListener('submit',async ev=>{
   S.last=Date.now();$('#dlg').close();toast('So‘rov yuborildi. Sotuvchi tez orada bog‘lanadi.')}
  if(f==='track'){const r=await sb.rpc('track_orders',{p:d.t}),l=r.data||[];$('#tr').innerHTML=l.length?l.map(o=>`<div class="box"><div class="row"><b>${esc(o.product)}</b><span class="tag ${o.status.split(' ')[0]}">${o.status}</span></div>${o.qty} dona/birlik<br><small>${new Date(o.created_at).toLocaleString('ru-RU')}</small></div>`).join(''):'<p class="mut">Bu raqam bo‘yicha so‘rov topilmadi.</p>'}
  if(f==='login'){const r=await sb.auth.signInWithPassword({email:d.e,password:d.p});if(r.error)return er.textContent='Email yoki parol noto‘g‘ri.';await load();render()}
- if(f==='reg'){const r=await sb.auth.signUp({email:d.e,password:d.p});if(r.error)return toast(r.error.message);if(!r.data.session)return toast('Emailingizga tasdiqlash xati yuborildi');
+ if(f==='reg'){if(dg(d.t).length<12)return toast('Telefon raqamini to‘liq kiriting');const r=await sb.auth.signUp({email:d.e,password:d.p});if(r.error)return toast(r.error.message);if(!r.data.session)return toast('Emailingizga tasdiqlash xati yuborildi');
   const q=await sb.from('profiles').insert({id:r.data.user.id,shop_name:d.s,city:d.c,phone:d.t,telegram:d.g});if(q.error)return toast(q.error.message);await load();render()}
  if(f==='prod'){
   let img=null;const fl=ev.target.i.files[0];
@@ -118,7 +118,9 @@ document.addEventListener('click',async ev=>{
  if(a==='del'){if(armed===id){armed=null;const r=await sb.from('products').delete().eq('id',id);if(r.error)toast(r.error.message);await load()}else armed=id;render()}
  if(a==='st'){const r=await sb.from('orders').update({status:b.dataset.v}).eq('id',id);if(r.error)toast(r.error.message);await load();render()}
 });
+function fmtPh(v){let d=v.replace(/\D/g,'');if(d.startsWith('998'))d=d.slice(3);d=d.slice(0,9);let r='+998 ';if(d.length)r+=d.slice(0,2);if(d.length>2)r+=' '+d.slice(2,5);if(d.length>5)r+=' '+d.slice(5,7);if(d.length>7)r+=' '+d.slice(7,9);return r}
 document.addEventListener('input',e=>{
+ if(e.target.name==='t'&&e.target.type==='tel')e.target.value=fmtPh(e.target.value);
  if(e.target.id==='q'){fq=e.target.value;grid()}
  if(e.target.name==='q'&&$('#tot')){const f=e.target.form,p=S.products.find(x=>x.id===f.dataset.id);$('#tot').textContent=fm((+e.target.value||0)*p.price)}
 });
