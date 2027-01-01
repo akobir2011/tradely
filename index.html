@@ -186,9 +186,18 @@ V.s_home=async()=>{
  const [sales,cu,sp,wo]=await Promise.all([all(()=>sb.from('sales').select('total,created_at,sale_items(qty,price,cost)').gte('created_at',m0.toISOString()).order('created_at')),sb.from('customers').select('debt'),sb.from('shop_products').select('name,qty,min_qty,unit'),sb.from('wholesale_orders').select('status').eq('received',false)].map((q,i)=>i?run(q):q));
  const today=sales.filter(s=>new Date(s.created_at)>=d0),pf=l=>l.reduce((a,s)=>a+s.sale_items.reduce((b,i)=>b+(i.price-i.cost)*i.qty,0),0),sum=l=>l.reduce((a,s)=>a+Number(s.total),0),low=sp.filter(p=>Number(p.qty)<=Number(p.min_qty));
  $('#m').innerHTML=`<div class="kpis"><div class="kpi"><small>Bugungi savdo</small><b>${fm(sum(today))}</b></div><div class="kpi"><small>Bugungi foyda</small><b>${fm(pf(today))}</b></div><div class="kpi"><small>Oylik savdo</small><b>${fm(sum(sales))}</b></div><div class="kpi"><small>Oylik foyda</small><b>${fm(pf(sales))}</b></div><div class="kpi"><small>Mijozlar qarzi</small><b>${fm(cu.reduce((a,c)=>a+Number(c.debt),0))}</b></div><div class="kpi"><small>Yo‘ldagi buyurtmalar</small><b>${wo.filter(o=>['Yangi','Tasdiqlandi','Yetkazildi'].includes(o.status)).length}</b></div></div><div class="box"><h3>Tugayotgan mahsulotlar</h3>${low.length?`<table>${low.map(p=>`<tr><td>${esc(p.name)}</td><td class="low">${p.qty} ${esc(p.unit)}</td></tr>`).join('')}</table>`:'<p class="mut">Hammasi yetarli.</p>'}</div>`};
+/* ---------- tez kiritish ---------- */
+function qStart(msg){dlg(`<h3>Tez kiritish</h3>${msg?`<p>${esc(msg)}</p>`:''}<form data-f="qc"><label>Shtrix-kod<input name="code" inputmode="numeric" autocomplete="off"></label><div class="row"><button class="btn">Davom etish</button><button type="button" class="btn g" data-a="qscan">Skanerlash</button><button type="button" class="btn g" data-a="qnone">Kodsiz</button><button type="button" class="btn g" data-a="close">Tugatish</button></div></form>`);$('#dlg [name=code]').focus()}
+async function qForm(code){
+ const p=code?D.sp.find(x=>x.barcode===code):null;D.qp=p;D.qc=code;
+ const num=(n,t,v='')=>`<label>${t}<input name="${n}" type="number" inputmode="decimal" step="any" min="0" required value="${v}"></label>`;
+ dlg(`<h3>${p?esc(p.name):'Yangi mahsulot'}</h3><form data-f="qs"><small id="qm">${p?`Omborda: ${esc(p.qty)} ${esc(p.unit)}`:esc(code||'Kodsiz')}</small>${p?'':'<label>Nomi<input name="n" required></label>'}${num('q',p?'Qancha qo‘shiladi':'Soni')}${p?'':(isOwner()?num('b','Olish narxi'):'')+num('s','Sotish narxi')}<div class="row"><button class="btn">Saqlash va keyingisi</button><button type="button" class="btn g" data-a="qback">Orqaga</button></div></form>`);
+ const f=$('#dlg form');(f.elements.n||f.elements.q).focus();
+ if(!p&&code){const r=await lookup(code),n=f.elements.n;if(r&&f.isConnected&&!n.value){n.value=r.name;f.elements.q.focus()}}}
+
 V.s_ombor=async()=>{D.sp=await run(sb.from('shop_products').select('*').order('name'));drawOmbor()};
 function drawOmbor(){
- if(!$('#oq'))$('#m').innerHTML=`<div class="bar2"><div class="srch">${ic('search')}<input id="oq" placeholder="Qidirish…"></div><span class="sp"></span><button class="btn" data-a="spnew">${ic('plus')}Yangi mahsulot</button></div><div id="ogrid"></div>`;
+ if(!$('#oq'))$('#m').innerHTML=`<div class="bar2"><div class="srch">${ic('search')}<input id="oq" placeholder="Qidirish…"></div><span class="sp"></span><button class="btn g" data-a="quick">Tez kiritish</button><button class="btn" data-a="spnew">${ic('plus')}Yangi mahsulot</button></div><div id="ogrid"></div>`;
  const q=$('#oq').value.toLowerCase(),pp=10,l=D.sp.filter(p=>p.name.toLowerCase().includes(q)),cur=Math.min(D.opg||1,Math.max(1,Math.ceil(l.length/pp)));
  $('#ogrid').innerHTML=`<div class="pgrid">${l.slice((cur-1)*pp,cur*pp).map(p=>{const low=Number(p.qty)<=Number(p.min_qty);return `<div class="pc"><div class="pi"><span class="ini">${esc(p.name.slice(0,2).toUpperCase())}</span><span class="sb ${low?'wr':'ok'}">${low?'Kam qoldi':'Sotuvda bor'}</span></div><div class="pb"><div class="pn">${esc(p.name)}</div><div class="pp">${fm(p.sell_price)}</div>${isOwner()?`<small>Olish narxi: ${fm(p.buy_price)}</small>`:''}<div class="row"><span class="tag ${low?'Yangi':'bor'}">Qoldiq: ${p.qty} ${esc(p.unit)}</span><span class="sp"></span><button class="btn sm" data-a="spedit" data-id="${p.id}">Tahrirlash</button></div></div></div>`}).join('')||'<p class="mut">Mahsulot yo‘q.</p>'}</div>${pager(l.length,pp,cur,'opg')}`}
 function spForm(e){D.edit=e.id||null;D.old=e;dlg(`<h3>${e.id?'Mahsulotni tahrirlash':'Yangi mahsulot'}</h3><form data-f="sp" data-id="${e.id||''}">${bcField(e.barcode)}<label>Nomi<input name="n" required value="${esc(e.name)}"></label><div class="two"><label>Birlik<input name="u" required value="${esc(e.unit||'dona')}"></label><label>Qoldiq<input name="q" type="number" step="any" min="0" required value="${e.qty??0}"></label>${isOwner()?`<label>Olish narxi<input name="b" type="number" min="0" required value="${e.buy_price??0}"></label>`:''}<label>Sotish narxi<input name="s" type="number" min="0" required value="${e.sell_price??0}"></label></div><label>Kam qolganda ogohlantirish (miqdor)<input name="m" type="number" step="any" min="0" value="${e.min_qty??0}"></label><div class="row"><button class="btn">Saqlash</button><button type="button" class="btn g" data-a="close">Bekor</button>${e.id&&isOwner()?'<button type="button" class="btn r" data-a="spdel" data-id="'+e.id+'">O‘chirish</button>':''}</div></form>`)}
@@ -242,6 +251,11 @@ document.addEventListener('submit',async ev=>{
   if(f==='boss'){WANT='admin';const r=await sb.auth.signInWithPassword({email:d.e,password:d.p});if(r.error){WANT=null;return er.textContent='Email yoki parol noto‘g‘ri.'}await boot()}
   if(f==='prod'){const img=await upload(ev.target.i.files[0]),row={org_id:O.id,name:d.n.trim(),category:d.c,price:+d.p,unit:d.u.trim(),moq:+d.m,status:d.s,description:d.d.trim()};if(img)row.image_url=img;const bc=d.bc.trim();if(bc||(D.edit&&D.pr.find(p=>p.id===D.edit)?.barcode))row.barcode=bc||null;
    await run(D.edit?sb.from('products').update(row).eq('id',D.edit):sb.from('products').insert(row));D.edit=null;closeD();toast('Saqlandi');V.w_prods()}
+  if(f==='qc'){const c=d.code.trim();if(!c)return toast('Kodni kiriting yoki «Kodsiz»ni bosing');await qForm(c);return}
+  if(f==='qs'){const p=D.qp,q=+d.q;if(!(q>0))return toast('Sonini kiriting');
+   if(p){if(!(await run(sb.from('shop_products').update({qty:Number(p.qty)+q}).eq('id',p.id).eq('qty',p.qty).select('id'))).length){await V.s_ombor();qStart('Qoldiq o‘zgargan, qayta skanerlang.');return}}
+   else{const row={org_id:O.id,name:d.n.trim(),unit:'dona',qty:q,sell_price:+d.s,min_qty:0};if(d.b!==undefined)row.buy_price=+d.b;if(D.qc)row.barcode=D.qc;await run(sb.from('shop_products').insert(row))}
+   const used=D.qc;await V.s_ombor();qStart('Saqlandi ✓');if(used)scan(qForm);return}
   if(f==='sp'){const row={org_id:O.id,name:d.n.trim(),unit:d.u.trim(),qty:+d.q,sell_price:+d.s,min_qty:+d.m||0};if(d.b!==undefined)row.buy_price=+d.b;const id=ev.target.dataset.id;const bc=d.bc.trim();if(bc||(id&&D.old.barcode))row.barcode=bc||null;
    if(id&&+d.q===Number(D.old.qty))delete row.qty;
    if(id){let q=sb.from('shop_products').update(row).eq('id',id);if('qty' in row)q=q.eq('qty',D.old.qty);if(!(await run(q.select('id'))).length){await V.s_ombor();throw new Error('Saqlanmadi: qoldiq o‘zgargan yoki ruxsat yo‘q. Qayta oching.')}}else await run(sb.from('shop_products').insert(row));closeD();toast('Saqlandi');await V.s_ombor()}
@@ -282,6 +296,10 @@ document.addEventListener('click',async ev=>{
   if(a==='kadd')addCart(id);
   if(a==='scan')await scan(v==='sell'?sellBc:fillBc);
   if(a==='scx')await scanStop();
+  if(a==='quick')qStart();
+  if(a==='qback')qStart();
+  if(a==='qscan')await scan(qForm);
+  if(a==='qnone')await qForm('');
   if(a==='bcfind')await fillBc($('#dlg [name=bc]').value.trim());
   if(a==='kdel'){D.cart.splice(+id,1);cartR()}
   if(a==='ksell'){if(D.meth==='nasiya'&&!D.cust)return toast('Mijozni tanlang');
